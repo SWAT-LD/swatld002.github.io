@@ -12,31 +12,27 @@
         body {
             margin: 0;
             padding: 0;
-            height: 200vh; /* 保留原版的两屏高度，给滚动留出空间 */
+            height: 200vh; /* 恢复原版的 200vh，给足滚动空间 */
             overflow-x: hidden;
-            background-color: #000;
+            background-color: #000; /* 加个深色底，防止拖到底部漏白 */
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
-        /* ================= 核心特效区 ================= */
+        /* ================= 电脑端：100% 原版高级特效区 ================= */
         .background {
             background-image: url("1.jpg");
             background-size: cover;
             background-position: 50% 50%;
             height: 200vh;
-            /* 恢复原版极其霸气的字体设置 */
             font-weight: 900;
-            font-size: 39rem; 
+            font-size: 39rem;
             line-height: 130vh;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
+            position: relative; /* 绝对还原：改回 relative */
             text-align: center;
             overflow: hidden;
-            z-index: 1;
+            /* 绝对不加 z-index，让底层的 ::before 正常生效 */
         }
 
         .background::before {
@@ -58,21 +54,20 @@
             width: 100%;
             letter-spacing: 10px;
             color: #fff;
-            z-index: 10;
             top: 5vh;
-            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+            /* 不加 z-index，保持原本平级关系 */
         }
 
-        /* ================= 内容与导航容器 ================= */
-        /* 使用绝对定位从 120vh 开始往下自然排布，这样手机端字多了也不会重叠 */
+        /* ================= 内容与导航包裹层 ================= */
         .content-wrapper {
             position: absolute;
-            top: 120vh;
+            top: 120vh; /* 和原版 h2 的起始位置一致 */
             width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
-            z-index: 10;
+            z-index: 10; /* 确保文字和导航盖在最上面 */
         }
 
         h2 {
@@ -81,10 +76,11 @@
             color: #fff;
             letter-spacing: 2px;
             padding: 30px;
-            background-color: rgba(0, 0, 0, .65); /* 加深了点底色，防看不清 */
+            background-color: rgba(0, 0, 0, .3); /* 原版透明度 */
             border-radius: 8px;
             line-height: 1.8;
-            margin: 0 0 40px 0; /* 下方留出空间给导航 */
+            font-size: 1.1rem;
+            margin: 0 0 40px 0;
             backdrop-filter: blur(5px);
             box-sizing: border-box;
         }
@@ -93,7 +89,6 @@
         .nav-section {
             width: 100%;
             text-align: center;
-            padding-bottom: 50px;
         }
 
         .nav-section h3 {
@@ -147,37 +142,47 @@
             color: #ccc;
         }
 
-        /* ================= 针对手机端的优化 ================= */
+        /* ================= 手机端适配（解决重叠掩盖问题） ================= */
         @media (max-width: 768px) {
-            /* 手机屏幕窄，39rem 会撑爆，这里改成 13rem 让它完整显示 */
+            html, body {
+                height: auto; /* 手机端取消高度锁定，让内容自然撑开 */
+                min-height: 100vh;
+            }
+
             .background {
-                font-size: 13rem;
-                line-height: 130vh;
+                height: 100vh; /* 手机屏幕小，一屏高度就够 */
+                font-size: 35vw; /* 随手机宽度自适应缩放 */
+                line-height: 100vh;
             }
 
             h1 {
                 font-size: 1.4rem;
                 letter-spacing: 5px;
+                top: 10vh; /* 往下挪一点，防止和浏览器顶栏打架 */
             }
 
             .content-wrapper {
-                top: 120vh; /* 保持位置 */
+                position: relative; /* 手机端千万别用绝对定位了 */
+                top: 0;
+                margin-top: -5vh; /* 微微上提一点点，和上面的大字无缝衔接 */
+                padding-bottom: 50px;
             }
 
             h2 {
-                width: 90%; /* 手机端宽度拉满 */
+                width: 90%; /* 手机宽度拉满 */
                 padding: 20px;
                 font-size: 0.95rem;
                 margin-bottom: 30px;
+                background-color: rgba(0, 0, 0, 0.7); /* 加深底色，手机上看着不费眼 */
             }
 
             .nav-container {
-                flex-direction: column; /* 导航改成竖排 */
+                flex-direction: column; /* 导航竖排 */
                 align-items: center;
             }
 
             .nav-card {
-                width: 85%;
+                width: 90%;
                 min-width: unset;
             }
         }
@@ -187,10 +192,10 @@
 <body>
     <h1>空军航空大学<br />航空飞行与指挥</h1>
     
-    <!-- 原版特效字 -->
+    <!-- 你的原版特效大字 -->
     <div class="background"><span>AFAU</span></div>
 
-    <!-- 内容与导航 -->
+    <!-- 抽象文字与导航 -->
     <div class="content-wrapper">
         <h2>
             别找了，这里没有低山臭水遇噪音，只有个曾经的飞行学员在赛博机库里发呆。<br><br>
@@ -202,13 +207,13 @@
         <div class="nav-section">
             <h3>// 飞行任务档案 //</h3>
             <div class="nav-container" id="nav-container">
-                <!-- JS自动生成 -->
+                <!-- JS 自动生成 -->
             </div>
         </div>
     </div>
 
     <script>
-        // 100% 恢复你原版的视差滚动特效，不加任何限制！
+        // 100% 原版视差滚动 JS，未做任何阉割
         const background = document.querySelector(".background");
 
         document.addEventListener('scroll', () => {
@@ -220,29 +225,14 @@
             }
         });
 
-        // ==========================================
-        // 👇 核心字典区：以后加新项目只需要在这里加 👇
-        // ==========================================
+        // 字典区：加新项目直接写在这
         const projectDict = [
-            {
-                name: "刘慈欣小说",
-                url: "LCX.html",
-                desc: "51篇科幻巨著离线阅读"
-            },
-            {
-                name: "心理学测试",
-                url: "心理测试.html",
-                desc: "趣味读心游戏"
-            },
-            {
-                name: "公安刷题",
-                url: "公安刷题.html",
-                desc: "历年真题在线演练"
-            }
-            // 代做的 CXL开题汇报.html 继续拉黑隐藏
+            { name: "刘慈欣小说", url: "LCX.html", desc: "51篇科幻巨著离线阅读" },
+            { name: "心理学测试", url: "心理测试.html", desc: "趣味读心游戏" },
+            { name: "公安刷题", url: "公安刷题.html", desc: "历年真题在线演练" }
         ];
 
-        // 自动渲染导航
+        // 渲染导航
         const navContainer = document.getElementById('nav-container');
         projectDict.forEach(project => {
             const card = document.createElement('a');
