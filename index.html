@@ -14,6 +14,7 @@
             padding: 0;
             height: 200vh;
             overflow-x: hidden;
+            background-color: #000; /* 加个底色防止滚动到底部穿帮 */
         }
 
         .background {
@@ -49,6 +50,7 @@
             width: 100%;
             letter-spacing: 10px;
             color: #fff;
+            z-index: 10;
         }
 
         h2 {
@@ -61,6 +63,68 @@
             transform: translateX(-50%);
             padding: 30px;
             background-color: rgba(0, 0, 0, .3);
+            z-index: 10;
+            border-radius: 8px;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        /* ====== 新增：导航区域样式 ====== */
+        .nav-section {
+            position: absolute;
+            top: 155vh; /* 放在 h2 文字的下方 */
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .nav-section h3 {
+            color: #ddd;
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            font-weight: 400;
+            font-size: 1.2rem;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+
+        .nav-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 15px 30px;
+            border-radius: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 150px;
+        }
+
+        .nav-card:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .nav-card .title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .nav-card .desc {
+            font-size: 0.8rem;
+            color: #ccc;
         }
     </style>
 </head>
@@ -69,23 +133,65 @@
     <h1>空军航空大学<br />航空飞行与指挥</h1>
     <div class="background"><span>SWAT</span></div>
     <h2>
-        游客你好，来到广寒宫我们便是有缘人。西湖烟雨静好，前方便是笕桥。这里是中国空军起飞的地方，先辈曾在此浴血卫国。
-  身为飞行学员，虽然过去了很多年，但是不能忘记当年苦练精飞、护这万里长空的斗志。就把这里当作纪念自己能力的地方吧。有谁会来这里看呢
+        游客你好，来到广寒宫我们便是有缘人。西湖烟雨静好，前方便是笕桥。这里是中国空军起飞的地方，先辈曾在此浴血卫国。<br>
+        身为飞行学员，虽然过去了很多年，但是不能忘记当年苦练精飞、护这万里长空的斗志。就把这里当作纪念自己能力的地方吧。有谁会来这里看呢。
     </h2>
 
-    <script>
-        const background = document.querySelector(".background")
+    <!-- 新增：导航容器 -->
+    <div class="nav-section">
+        <h3>// 飞行任务档案 //</h3>
+        <div class="nav-container" id="nav-container">
+            <!-- 这里的链接将由下面的 JavaScript 字典自动生成 -->
+        </div>
+    </div>
 
+    <script>
+        // 原有的视差滚动特效
+        const background = document.querySelector(".background")
         document.addEventListener('scroll', () => {
             const scrollY = window.scrollY
-
             if (scrollY !== 0) {
                 background.style.backgroundPosition = `calc(50% + ${scrollY}px) calc(50% + ${scrollY}px)`
             }else{
                 background.style.backgroundPosition = ''
             }
         })
+
+        // ==========================================
+        // 👇 核心字典区：以后加新项目只需要在这里加一行 👇
+        // ==========================================
+        const projectDict = [
+            {
+                name: "刘慈欣小说",
+                url: "LCX.html",
+                desc: "51篇科幻巨著离线阅读"
+            },
+            {
+                name: "心理学测试",
+                url: "心理测试.html",
+                desc: "趣味读心游戏"
+            },
+            {
+                name: "公安刷题",
+                url: "公安刷题.html",
+                desc: "历年真题在线演练"
+            }
+            // 注：代做的 CXL开题汇报.html 已经帮你永久拉黑，就不加进来了哈！
+            // 如果以后有小项目，直接照着上面的大括号格式复制粘贴，改掉 name, url 和 desc 即可。
+        ];
+
+        // 自动渲染导航栏的代码（你不需要动它）
+        const navContainer = document.getElementById('nav-container');
+        projectDict.forEach(project => {
+            const card = document.createElement('a');
+            card.href = project.url;
+            card.className = 'nav-card';
+            card.innerHTML = `
+                <span class="title">${project.name}</span>
+                <span class="desc">${project.desc}</span>
+            `;
+            navContainer.appendChild(card);
+        });
     </script>
 </body>
-
-</html> 作者：LD
+</html>
