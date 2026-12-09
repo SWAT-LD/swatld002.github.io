@@ -8,51 +8,41 @@
     <title>AFAU</title>
     <link rel="icon" href="AF1.ico" type="image/x-icon">
     <style>
-        /* 基础重置 */
-        * {
-            box-sizing: border-box;
-        }
-
-        html, body {
+        html,
+        body {
             margin: 0;
             padding: 0;
-            background-color: #000;
+            height: 200vh; /* 保留原版的两屏高度，给滚动留出空间 */
             overflow-x: hidden;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #000;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
-        /* ================= 第一屏：背景大字区域 ================= */
-        .hero-section {
-            position: relative;
-            height: 100vh;
-            width: 100%;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .background-text {
+        /* ================= 核心特效区 ================= */
+        .background {
             background-image: url("1.jpg");
             background-size: cover;
             background-position: 50% 50%;
-            /* 使用 vw 让字体随屏幕宽度缩放，永远不溢出 */
-            font-size: 35vw; 
+            height: 200vh;
+            /* 恢复原版极其霸气的字体设置 */
             font-weight: 900;
-            line-height: 1;
+            font-size: 39rem; 
+            line-height: 130vh;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
             text-align: center;
+            overflow: hidden;
             z-index: 1;
-            white-space: nowrap;
         }
 
-        .background-text::before {
+        .background::before {
             content: '';
-            background-image: inherit;
             background-size: cover;
+            background-image: inherit;
             background-position: 50% 50%;
             position: absolute;
             top: 0;
@@ -64,49 +54,46 @@
 
         h1 {
             position: absolute;
-            top: 10vh;
-            width: 100%;
             text-align: center;
+            width: 100%;
             letter-spacing: 10px;
             color: #fff;
             z-index: 10;
-            font-size: 2rem;
-            font-weight: bold;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8); /* 加个阴影防看不清 */
+            top: 5vh;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
         }
 
-        /* ================= 第二屏：抽象小作文区域 ================= */
+        /* ================= 内容与导航容器 ================= */
+        /* 使用绝对定位从 120vh 开始往下自然排布，这样手机端字多了也不会重叠 */
         .content-wrapper {
-            position: relative;
+            position: absolute;
+            top: 120vh;
             width: 100%;
-            padding: 40px 20px;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
             z-index: 10;
         }
 
         h2 {
-            width: 100%;
+            width: 60%;
             max-width: 800px;
             color: #fff;
+            letter-spacing: 2px;
             padding: 30px;
-            background-color: rgba(0, 0, 0, 0.6); /* 加深底色，手机看更清晰 */
+            background-color: rgba(0, 0, 0, .65); /* 加深了点底色，防看不清 */
             border-radius: 8px;
             line-height: 1.8;
-            font-size: 1.1rem;
-            letter-spacing: 1px;
+            margin: 0 0 40px 0; /* 下方留出空间给导航 */
             backdrop-filter: blur(5px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            margin: 0;
+            box-sizing: border-box;
         }
 
-        /* ================= 第三屏：导航区域 ================= */
+        /* 导航区 */
         .nav-section {
-            position: relative;
             width: 100%;
             text-align: center;
-            padding: 20px 20px 100px 20px;
-            z-index: 10;
+            padding-bottom: 50px;
         }
 
         .nav-section h3 {
@@ -122,6 +109,7 @@
             justify-content: center;
             gap: 20px;
             flex-wrap: wrap;
+            padding: 0 20px;
             max-width: 1000px;
             margin: 0 auto;
         }
@@ -129,7 +117,7 @@
         .nav-card {
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 20px 30px;
+            padding: 15px 30px;
             border-radius: 6px;
             color: #fff;
             text-decoration: none;
@@ -138,14 +126,14 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-width: 200px;
+            min-width: 180px;
         }
 
         .nav-card:hover {
             background: rgba(255, 255, 255, 0.25);
             transform: translateY(-5px);
             border-color: rgba(255, 255, 255, 0.5);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
         }
 
         .nav-card .title {
@@ -159,75 +147,82 @@
             color: #ccc;
         }
 
-        /* ================= 针对手机端的特殊优化 ================= */
+        /* ================= 针对手机端的优化 ================= */
         @media (max-width: 768px) {
+            /* 手机屏幕窄，39rem 会撑爆，这里改成 13rem 让它完整显示 */
+            .background {
+                font-size: 13rem;
+                line-height: 130vh;
+            }
+
             h1 {
                 font-size: 1.4rem;
                 letter-spacing: 5px;
-                top: 15vh;
             }
-            .background-text {
-                font-size: 40vw; /* 手机端再放大一点 */
+
+            .content-wrapper {
+                top: 120vh; /* 保持位置 */
             }
+
             h2 {
-                font-size: 0.95rem;
+                width: 90%; /* 手机端宽度拉满 */
                 padding: 20px;
-                background-color: rgba(0, 0, 0, 0.75); /* 手机端背景加深防干扰 */
+                font-size: 0.95rem;
+                margin-bottom: 30px;
             }
+
             .nav-container {
-                flex-direction: column; /* 手机端导航变成竖排 */
+                flex-direction: column; /* 导航改成竖排 */
                 align-items: center;
             }
+
             .nav-card {
-                width: 85%; /* 手机端按钮占宽 */
+                width: 85%;
                 min-width: unset;
-                padding: 15px 20px;
             }
         }
     </style>
 </head>
 
 <body>
-    <!-- 第一屏：大字背景和标题 -->
-    <div class="hero-section">
-        <h1>空军航空大学<br />航空飞行与指挥</h1>
-        <div class="background-text">AFAU</div>
-    </div>
+    <h1>空军航空大学<br />航空飞行与指挥</h1>
+    
+    <!-- 原版特效字 -->
+    <div class="background"><span>AFAU</span></div>
 
-    <!-- 第二屏：抽象文字 -->
+    <!-- 内容与导航 -->
     <div class="content-wrapper">
         <h2>
             别找了，这里没有低山臭水遇噪音，只有个曾经的飞行学员在赛博机库里发呆。<br><br>
             既然来都来了，那咱们就是有缘人。想当年先辈在笕桥浴血卫国，咱虽然现在可能连只麻雀都撵不上，但那份“苦练精飞、护这万里长空”的牛逼，还是得在赛博空间里硬核刻录一下。<br><br>
             这破站就当纪念哥们儿当年那点仅存的能力吧。说实话，有谁会来这里看呢？<br>
             但如果真有人看，那说明你品味很抽象，交个朋友。
-            注意！有的网址第一次打开可能需要较长时间！
         </h2>
-    </div>
 
-    <!-- 第三屏：导航 -->
-    <div class="nav-section">
-        <h3>// 飞行任务档案 //</h3>
-        <div class="nav-container" id="nav-container">
-            <!-- 自动生成 -->
+        <div class="nav-section">
+            <h3>// 飞行任务档案 //</h3>
+            <div class="nav-container" id="nav-container">
+                <!-- JS自动生成 -->
+            </div>
         </div>
     </div>
 
     <script>
-        // 视差滚动特效 (只对 PC 端生效，手机端为了防止卡顿和乱飘禁用)
-        const backgroundText = document.querySelector(".background-text");
-        if (window.innerWidth > 768) {
-            document.addEventListener('scroll', () => {
-                const scrollY = window.scrollY;
-                if (scrollY !== 0) {
-                    backgroundText.style.backgroundPosition = `calc(50% + ${scrollY * 0.5}px) calc(50% + ${scrollY * 0.5}px)`;
-                } else {
-                    backgroundText.style.backgroundPosition = '';
-                }
-            });
-        }
+        // 100% 恢复你原版的视差滚动特效，不加任何限制！
+        const background = document.querySelector(".background");
 
-        // 核心字典区：以后加新项目只需要在这里加一行
+        document.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            if (scrollY !== 0) {
+                background.style.backgroundPosition = `calc(50% + ${scrollY}px) calc(50% + ${scrollY}px)`;
+            } else {
+                background.style.backgroundPosition = '';
+            }
+        });
+
+        // ==========================================
+        // 👇 核心字典区：以后加新项目只需要在这里加 👇
+        // ==========================================
         const projectDict = [
             {
                 name: "刘慈欣小说",
@@ -244,10 +239,10 @@
                 url: "公安刷题.html",
                 desc: "历年真题在线演练"
             }
-            // 注：代做的 CXL开题汇报.html 已经帮你永久拉黑，就不加进来了哈！
+            // 代做的 CXL开题汇报.html 继续拉黑隐藏
         ];
 
-        // 自动渲染导航栏
+        // 自动渲染导航
         const navContainer = document.getElementById('nav-container');
         projectDict.forEach(project => {
             const card = document.createElement('a');
