@@ -158,7 +158,7 @@
         })
 
         // ==========================================
-        // 👇 核心字典区：以后加新项目只需要在这里加一行 👇
+        // 👇 核心字典区：加新项目 👇
         // ==========================================
         const projectDict = [
             {
@@ -176,11 +176,10 @@
                 url: "公安刷题.html",
                 desc: "历年真题在线演练"
             }
-            // 注：代做的 CXL开题汇报.html 已经帮你永久拉黑，就不加进来了哈！
-            // 如果以后有小项目，直接照着上面的大括号格式复制粘贴，改掉 name, url 和 desc 即可。
+
         ];
 
-        // 自动渲染导航栏的代码（你不需要动它）
+        // 自动渲染导航栏的代码
         const navContainer = document.getElementById('nav-container');
         projectDict.forEach(project => {
             const card = document.createElement('a');
