@@ -225,32 +225,37 @@
 
     <script>
         // ==========================================
-        // 👇 绝对最终版：修复了路径 404 问题 👇
+        // 👇 绝对最终极版：无视超时，无惧 404 👇
         // ==========================================
         async function initVisitorCount() {
             const countElement = document.getElementById('visitor-count');
-            
-            // 保持初始状态
             countElement.textContent = "扫描中...";
 
             try {
-                // 【修改点】：将 // 替换为了 %2F (URL编码的斜杠)，代表主页
-                const response = await fetch('https://swatld002.goatcounter.com/counter/%2F.json');
+                // 直接请求当前页面的 JSON 数据
+                // 注意：这里不再用死路径，而是获取当前网址的路径
+                const currentPath = window.location.pathname === '/' ? '/index.html' : window.location.pathname;
+                const apiUrl = `https://swatld002.goatcounter.com/counter${encodeURIComponent(currentPath)}.json`;
                 
+                const response = await fetch(apiUrl);
+                
+                // 【核心修复】：如果是 404，说明数据库里还没这条记录，也就是 0 次访问！
+                if (response.status === 404) {
+                    countElement.textContent = "0"; 
+                    return; // 结束函数，不报错
+                }
+
                 if (!response.ok) throw new Error('网络请求失败');
                 
                 const data = await response.json();
-                
-                // 成功拿到真实数据
                 countElement.textContent = data.count; 
                 
             } catch (error) {
-                console.warn("雷达被拦截或网络异常，启用备用数字:", error);
+                // 如果连网络都超时了（比如国内连不上 GoatCounter），才会走到这里
+                console.warn("雷达被拦截或网络连接超时，启用备用数字:", error);
                 countElement.textContent = "一万"; 
             }
         }
-        
-        // 页面加载完毕后启动统计
         window.addEventListener('DOMContentLoaded', initVisitorCount);
 
         // ==========================================
