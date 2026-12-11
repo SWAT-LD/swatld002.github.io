@@ -30,10 +30,9 @@
             line-height: 130vh;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            position: relative; /* 绝对还原：改回 relative */
+            position: relative; 
             text-align: center;
             overflow: hidden;
-            /* 绝对不加 z-index，让底层的 ::before 正常生效 */
         }
 
         .background::before {
@@ -57,18 +56,17 @@
             color: #fff;
             top: 5vh;
             text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
-            /* 不加 z-index，保持原本平级关系 */
         }
 
         /* ================= 内容与导航包裹层 ================= */
         .content-wrapper {
             position: absolute;
-            top: 120vh; /* 和原版 h2 的起始位置一致 */
+            top: 120vh; 
             width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
-            z-index: 10; /* 确保文字和导航盖在最上面 */
+            z-index: 10; 
         }
 
         h2 {
@@ -77,13 +75,21 @@
             color: #fff;
             letter-spacing: 2px;
             padding: 30px;
-            background-color: rgba(0, 0, 0, .3); /* 原版透明度 */
+            background-color: rgba(0, 0, 0, .3); 
             border-radius: 8px;
             line-height: 1.8;
             font-size: 1.1rem;
             margin: 0 0 40px 0;
             backdrop-filter: blur(5px);
             box-sizing: border-box;
+        }
+
+        /* 新增：访客数字高亮样式 */
+        .visitor-num {
+            color: #ffcc00; /* 醒目黄色 */
+            font-size: 1.3rem;
+            font-weight: 900;
+            padding: 0 5px;
         }
 
         /* 导航区 */
@@ -143,42 +149,42 @@
             color: #ccc;
         }
 
-        /* ================= 手机端适配（解决重叠掩盖问题） ================= */
+        /* ================= 手机端适配 ================= */
         @media (max-width: 768px) {
             html, body {
-                height: auto; /* 手机端取消高度锁定，让内容自然撑开 */
+                height: auto; 
                 min-height: 100vh;
             }
 
             .background {
-                height: 100vh; /* 手机屏幕小，一屏高度就够 */
-                font-size: 35vw; /* 随手机宽度自适应缩放 */
+                height: 100vh; 
+                font-size: 35vw; 
                 line-height: 100vh;
             }
 
             h1 {
                 font-size: 1.4rem;
                 letter-spacing: 5px;
-                top: 10vh; /* 往下挪一点，防止和浏览器顶栏打架 */
+                top: 10vh; 
             }
 
             .content-wrapper {
-                position: relative; /* 手机端千万别用绝对定位了 */
+                position: relative; 
                 top: 0;
-                margin-top: -5vh; /* 微微上提一点点，和上面的大字无缝衔接 */
+                margin-top: -5vh; 
                 padding-bottom: 50px;
             }
 
             h2 {
-                width: 90%; /* 手机宽度拉满 */
+                width: 90%; 
                 padding: 20px;
                 font-size: 0.95rem;
                 margin-bottom: 30px;
-                background-color: rgba(0, 0, 0, 0.7); /* 加深底色，手机上看着不费眼 */
+                background-color: rgba(0, 0, 0, 0.7); 
             }
 
             .nav-container {
-                flex-direction: column; /* 导航竖排 */
+                flex-direction: column; 
                 align-items: center;
             }
 
@@ -199,6 +205,9 @@
     <!-- 抽象文字与导航 -->
     <div class="content-wrapper">
         <h2>
+            <!-- 这里是新增的访客统计 -->
+            你是第 <span id="visitor-count" class="visitor-num">正在雷达扫描...</span> 名来到广寒宫的赛博游魂。<br><br>
+            
             别找了，这里没有低山臭水遇噪音，只有个曾经的飞行学员在赛博机库里发呆。<br><br>
             既然来都来了，那咱们就是有缘人。想当年先辈在笕桥浴血卫国，咱虽然现在可能连只麻雀都撵不上，但那份“苦练精飞、护这万里长空”的牛逼，还是得在赛博空间里硬核刻录一下。<br><br>
             这破站就当纪念哥们儿当年那点仅存的能力吧。说实话，有谁会来这里看呢？<br>
@@ -214,9 +223,33 @@
     </div>
 
     <script>
-        // 100% 原版视差滚动 JS，未做任何阉割
-        const background = document.querySelector(".background");
+        // ==========================================
+        // 👇 新增：全局访客统计功能 👇
+        // ==========================================
+        async function initVisitorCount() {
+            const countElement = document.getElementById('visitor-count');
+            try {
+                // 使用 counterapi.dev 免费服务。'swat-ld-afaumain' 是你的专属计数器名字，别人不会重复。
+                const response = await fetch('https://api.counterapi.dev/v1/swat-ld-afaumain/main/up');
+                const data = await response.json();
+                
+                if (data && data.count !== undefined) {
+                    countElement.textContent = data.count;
+                } else {
+                    countElement.textContent = "神秘数字";
+                }
+            } catch (error) {
+                console.error("雷达故障，访客数据获取失败:", error);
+                countElement.textContent = "一万"; // 容错处理，如果API挂了就显示一万，维持逼格
+            }
+        }
+        // 页面加载完毕后启动统计
+        window.addEventListener('DOMContentLoaded', initVisitorCount);
 
+        // ==========================================
+        // 视差滚动特效
+        // ==========================================
+        const background = document.querySelector(".background");
         document.addEventListener('scroll', () => {
             const scrollY = window.scrollY;
             if (scrollY !== 0) {
@@ -226,7 +259,9 @@
             }
         });
 
+        // ==========================================
         // 字典区：加新项目直接写在这
+        // ==========================================
         const projectDict = [
             { name: "刘慈欣小说", url: "LCX.html", desc: "51篇科幻巨著离线阅读" },
             { name: "心理学测试", url: "心理测试.html", desc: "趣味读心游戏" },
