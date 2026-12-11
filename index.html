@@ -231,7 +231,7 @@
             const countElement = document.getElementById('visitor-count');
             let attempts = 0;
             const maxAttempts = 5; // 最多重试 5 次
-            const retryDelay = 3000; // 每次重试间隔 3 秒
+            const retryDelay = 5000; // 每次重试间隔 5 秒
 
             // 核心探针函数：用 JSONP 方式绕过 CORS 拦截
             function fetchCount() {
