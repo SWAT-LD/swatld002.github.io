@@ -207,7 +207,7 @@
     <div class="content-wrapper">
         <h2>
             <!-- 这里是新增的访客统计 -->
-            你是第 <span id="visitor-count" class="visitor-num">正在雷达扫描...</span> 名来到广寒宫的赛博游魂。<br><br>
+            你是第 <span id="visitor-count" class="visitor-num">116</span> 名来到广寒宫的赛博游魂。<br><br>
             
             别找了，这里没有低山臭水遇噪音，只有个曾经的飞行学员在赛博机库里发呆。<br><br>
             既然来都来了，那咱们就是有缘人。想当年先辈在笕桥浴血卫国，咱虽然现在可能连只麻雀都撵不上，但那份“苦练精飞、护这万里长空”的牛逼，还是得在赛博空间里硬核刻录一下。<br><br>
@@ -225,37 +225,65 @@
 
     <script>
         // ==========================================
-        // 👇 绝对最终极版：无视超时，无惧 404 👇
+        // 👇 终极防拦截版：先显示 102，后台静默重试 👇
         // ==========================================
-        async function initVisitorCount() {
+        function initVisitorCount() {
             const countElement = document.getElementById('visitor-count');
-            countElement.textContent = "扫描中...";
+            let attempts = 0;
+            const maxAttempts = 5; // 最多重试 5 次
+            const retryDelay = 3000; // 每次重试间隔 3 秒
 
-            try {
-                // 直接请求当前页面的 JSON 数据
-                // 注意：这里不再用死路径，而是获取当前网址的路径
-                const currentPath = window.location.pathname === '/' ? '/index.html' : window.location.pathname;
-                const apiUrl = `https://swatld002.goatcounter.com/counter${encodeURIComponent(currentPath)}.json`;
+            // 核心探针函数：用 JSONP 方式绕过 CORS 拦截
+            function fetchCount() {
+                attempts++;
                 
-                const response = await fetch(apiUrl);
+                // 创建一个全局回调函数，用于接收 GoatCounter 返回的数据
+                window.goatCounterCallback = function(data) {
+                    // 请求成功！把真实数字更新到页面上
+                    if (data && data.count !== undefined) {
+                        countElement.textContent = data.count;
+                    }
+                    cleanup(); // 成功后清理定时器和垃圾节点
+                };
+
+                // 动态创建 script 标签（JSONP 请求）
+                const script = document.createElement('script');
+                // 注意这里的 callback=goatCounterCallback 参数
+                script.src = `https://swatld002.goatcounter.com/counter/%2F.json?callback=goatCounterCallback&t=${new Date().getTime()}`;
                 
-                // 【核心修复】：如果是 404，说明数据库里还没这条记录，也就是 0 次访问！
-                if (response.status === 404) {
-                    countElement.textContent = "0"; 
-                    return; // 结束函数，不报错
+                script.onerror = function() {
+                    // 如果这个 script 加载失败（比如断网或 DNS 污染）
+                    cleanup();
+                    if (attempts < maxAttempts) {
+                        setTimeout(fetchCount, retryDelay);
+                    }
+                };
+
+                document.body.appendChild(script);
+
+                // 设置一个单次请求超时（比如 4 秒没响应就废弃重新请求）
+                const requestTimeout = setTimeout(() => {
+                    cleanup();
+                    if (attempts < maxAttempts) {
+                        setTimeout(fetchCount, retryDelay);
+                    }
+                }, 4000);
+
+                // 清理函数
+                function cleanup() {
+                    clearTimeout(requestTimeout);
+                    if (script.parentNode) {
+                        script.parentNode.removeChild(script);
+                    }
+                    window.goatCounterCallback = null;
                 }
-
-                if (!response.ok) throw new Error('网络请求失败');
-                
-                const data = await response.json();
-                countElement.textContent = data.count; 
-                
-            } catch (error) {
-                // 如果连网络都超时了（比如国内连不上 GoatCounter），才会走到这里
-                console.warn("雷达被拦截或网络连接超时，启用备用数字:", error);
-                countElement.textContent = "一万"; 
             }
+
+            // 延迟 1 秒开始第一次请求，不阻塞页面加载
+            setTimeout(fetchCount, 1000);
         }
+        
+        // 页面加载完毕后启动雷达
         window.addEventListener('DOMContentLoaded', initVisitorCount);
 
         // ==========================================
