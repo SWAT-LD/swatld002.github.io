@@ -6,6 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AFAU</title>
+    <script data-goatcounter="https://swatld002.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <link rel="icon" href="AF2.ico" type="image/x-icon">
     <!--link rel="icon" href="https://www.kjzfw.mil.cn/favicon.ico" type="image/x-icon"-->
     <style>
@@ -223,28 +224,45 @@
     </div>
 
     <script>
+                // ==========================================
+        // 👇 最终版：GoatCounter 访客统计 👇
         // ==========================================
-        // 👇 新增：全局访客统计功能 👇
-        // ==========================================
-        async function initVisitorCount() {
+        function initVisitorCount() {
             const countElement = document.getElementById('visitor-count');
-            try {
-                // 使用 counterapi.dev 免费服务。'swat-ld-afaumain' 是你的专属计数器名字，别人不会重复。
-                const response = await fetch('https://api.counterapi.dev/v1/swat-ld-afaumain/main/up');
-                const data = await response.json();
-                
-                if (data && data.count !== undefined) {
-                    countElement.textContent = data.count;
-                } else {
-                    countElement.textContent = "神秘数字";
+            
+            // 初始显示
+            countElement.textContent = "扫描中...";
+
+            // 因为脚本是 async 异步加载的，需要等一下
+            const checkGoatCounter = setInterval(() => {
+                if (window.goatcounter && window.goatcounter.visit_count) {
+                    // 如果加载成功了，清除定时器，开始获取数字
+                    clearInterval(checkGoatCounter);
+                    
+                    window.goatcounter.visit_count({
+                        append: '#visitor-count', // 塞进你 HTML 里那个 id 为 visitor-count 的标签
+                        path: '/',                // 记录主站的访问
+                        no_branding: true,        // 不要官方那个碍眼的 logo
+                        // 如果获取失败，显示一万，保住逼格
+                        on_error: function() {
+                            countElement.textContent = "一万";
+                        }
+                    });
                 }
-            } catch (error) {
-                console.error("雷达故障，访客数据获取失败:", error);
-                countElement.textContent = "一万"; // 容错处理，如果API挂了就显示一万，维持逼格
-            }
+            }, 200); // 每 0.2 秒检查一次，直到加载成功
+
+            // 如果等了 3 秒还没加载出来（比如被广告拦截器杀了），就不等了
+            setTimeout(() => {
+                clearInterval(checkGoatCounter);
+                if (countElement.textContent === "扫描中...") {
+                    countElement.textContent = "一万"; 
+                }
+            }, 3000);
         }
+        
         // 页面加载完毕后启动统计
         window.addEventListener('DOMContentLoaded', initVisitorCount);
+
 
         // ==========================================
         // 视差滚动特效
