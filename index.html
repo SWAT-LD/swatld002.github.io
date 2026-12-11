@@ -224,44 +224,38 @@
     </div>
 
     <script>
-                // ==========================================
-        // 👇 最终版：GoatCounter 访客统计 👇
         // ==========================================
-        function initVisitorCount() {
+        // 👇 终极版：纯数字 API 获取（完美融入你的样式） 👇
+        // ==========================================
+        async function initVisitorCount() {
             const countElement = document.getElementById('visitor-count');
             
-            // 初始显示
+            // 保持初始状态
             countElement.textContent = "扫描中...";
 
-            // 因为脚本是 async 异步加载的，需要等一下
-            const checkGoatCounter = setInterval(() => {
-                if (window.goatcounter && window.goatcounter.visit_count) {
-                    // 如果加载成功了，清除定时器，开始获取数字
-                    clearInterval(checkGoatCounter);
-                    
-                    window.goatcounter.visit_count({
-                        append: '#visitor-count', // 塞进你 HTML 里那个 id 为 visitor-count 的标签
-                        path: '/',                // 记录主站的访问
-                        no_branding: true,        // 不要官方那个碍眼的 logo
-                        // 如果获取失败，显示一万，保住逼格
-                        on_error: function() {
-                            countElement.textContent = "一万";
-                        }
-                    });
-                }
-            }, 200); // 每 0.2 秒检查一次，直到加载成功
-
-            // 如果等了 3 秒还没加载出来（比如被广告拦截器杀了），就不等了
-            setTimeout(() => {
-                clearInterval(checkGoatCounter);
-                if (countElement.textContent === "扫描中...") {
-                    countElement.textContent = "一万"; 
-                }
-            }, 3000);
+            try {
+                // 直接请求 GoatCounter 的 JSON API，获取首页总访问量
+                // 注意路径：// 代表首页。如果以后要统计子页面，改成 /LCX.html
+                const response = await fetch('https://swatld002.goatcounter.com/counter//.json');
+                
+                if (!response.ok) throw new Error('网络请求失败');
+                
+                const data = await response.json();
+                
+                // 成功拿到真实数据，替换掉“扫描中”
+                // 注意：这里用的是 API 返回的 count 纯数字
+                countElement.textContent = data.count; 
+                
+            } catch (error) {
+                console.warn("雷达被拦截或网络异常，启用备用数字:", error);
+                // 只有真的被 AdGuard 拦截，或者断网了，才会显示一万
+                countElement.textContent = "一万"; 
+            }
         }
         
         // 页面加载完毕后启动统计
         window.addEventListener('DOMContentLoaded', initVisitorCount);
+
 
 
         // ==========================================
