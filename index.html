@@ -225,7 +225,7 @@
 
     <script>
         // ==========================================
-        // 👇 终极版：纯数字 API 获取（完美融入你的样式） 👇
+        // 👇 绝对最终版：修复了路径 404 问题 👇
         // ==========================================
         async function initVisitorCount() {
             const countElement = document.getElementById('visitor-count');
@@ -234,29 +234,24 @@
             countElement.textContent = "扫描中...";
 
             try {
-                // 直接请求 GoatCounter 的 JSON API，获取首页总访问量
-                // 注意路径：// 代表首页。如果以后要统计子页面，改成 /LCX.html
-                const response = await fetch('https://swatld002.goatcounter.com/counter//.json');
+                // 【修改点】：将 // 替换为了 %2F (URL编码的斜杠)，代表主页
+                const response = await fetch('https://swatld002.goatcounter.com/counter/%2F.json');
                 
                 if (!response.ok) throw new Error('网络请求失败');
                 
                 const data = await response.json();
                 
-                // 成功拿到真实数据，替换掉“扫描中”
-                // 注意：这里用的是 API 返回的 count 纯数字
+                // 成功拿到真实数据
                 countElement.textContent = data.count; 
                 
             } catch (error) {
                 console.warn("雷达被拦截或网络异常，启用备用数字:", error);
-                // 只有真的被 AdGuard 拦截，或者断网了，才会显示一万
                 countElement.textContent = "一万"; 
             }
         }
         
         // 页面加载完毕后启动统计
         window.addEventListener('DOMContentLoaded', initVisitorCount);
-
-
 
         // ==========================================
         // 视差滚动特效
