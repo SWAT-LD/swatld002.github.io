@@ -206,17 +206,14 @@
     <!-- 抽象文字与导航 -->
     <div class="content-wrapper">
         <h2>
-            <!-- 这里是新增的访客统计 -->
-            你是第 <span id="visitor-count" class="visitor-num">116</span> 名来到广寒宫的赛博游魂。<br><br>
-            
-            别找了，这里没有低山臭水遇噪音，只有个曾经的飞行学员在赛博机库里发呆。<br><br>
-            既然来都来了，那咱们就是有缘人。想当年先辈在笕桥浴血卫国，咱虽然现在可能连只麻雀都撵不上，但那份“苦练精飞、护这万里长空”的牛逼，还是得在赛博空间里硬核刻录一下。<br><br>
-            这破站就当纪念哥们儿当年那点仅存的能力吧。说实话，有谁会来这里看呢？<br>
-            但如果真有人看，那说明你品味很抽象，交个朋友。
+            亲爱的第 <span id="visitor-count" class="visitor-num">102</span> 位来访者，欢迎降落AFAU。<br><br>
+            在你之前，已经有 <span id="visitor-count-prev" class="visitor-num">101</span> 位旅人曾在这片寂静的土地上短暂驻足。<br><br>
+            或许你也是循着星光而来，渴望在浩瀚的科幻宇宙中受到知识的熏陶，又或者，只是想在这片星空下，寻得属于自己的一小片宁静。<br><br>
+            无论带着怎样的疲惫，这里都有一张空置的位置为你敞开。放轻松，随便逛逛吧
         </h2>
 
         <div class="nav-section">
-            <h3>// 飞行任务档案 //</h3>
+            <h3>// 碎片娱乐 //</h3>
             <div class="nav-container" id="nav-container">
                 <!-- JS 自动生成 -->
             </div>
@@ -225,35 +222,38 @@
 
     <script>
         // ==========================================
-        // 👇 终极无敌版：兼容破网、无限重试、跨域无阻 👇
+        // 访客数量的识别
         // ==========================================
         function initVisitorCount() {
             const countElement = document.getElementById('visitor-count');
-            // 无论成不成功，先挂上 116！
-            countElement.textContent = "116";
+            const prevCountElement = document.getElementById('visitor-count-prev');
+            
+            // 初始挂上 102 和 101，保护逼格
+            countElement.textContent = "102";
+            prevCountElement.textContent = "101";
 
             async function fetchCount() {
                 try {
-                    // 使用 Abacus API，这是一个完美支持 CORS 跨域的极简计数器
-                    // URL 里的 swat-ld 是你的标识，AFAU 是这个项目的名字
                     const response = await fetch('https://abacus.jasoncameron.dev/hit/swat-ld/AFAU');
                     
                     if (!response.ok) throw new Error('网络异常');
                     
                     const data = await response.json();
                     
-                    // 如果请求成功，无缝把 102 替换成真实数据
+                    // 如果请求成功，更新这两个数字
                     if (data && data.value !== undefined) {
                         countElement.textContent = data.value;
+                        // 上一位访客 = 总数 - 1 (做个简单的保护，防止出现负数)
+                        prevCountElement.textContent = data.value > 0 ? data.value - 1 : 0;
                     }
                 } catch (error) {
-                    // 如果连这个 API 都连不上（比如彻底断网），就静默等待 5 秒重新试
-                    console.warn("雷达信号弱，5秒后重新探测...", error);
+                    // 失败时，静默等待 5 秒重新试
+                    console.warn("网络信号弱，5秒后重新探测...", error);
                     setTimeout(fetchCount, 5000); 
                 }
             }
 
-            // 页面加载后，延迟 1 秒开始第一次探测，不卡网页
+            // 页面加载后，延迟 1 秒开始探测
             setTimeout(fetchCount, 1000);
         }
 
